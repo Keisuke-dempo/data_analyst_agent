@@ -9,5 +9,5 @@ WITH per_admission AS (
 )
 SELECT gender, ROUND(AVG(n), 1) AS average
 FROM per_admission
-GROUP BY gender;ø
+GROUP BY gender;
 

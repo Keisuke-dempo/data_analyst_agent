@@ -1,0 +1,325 @@
+{
+  "question01": {
+    "question": "Q1: How many patients had more than one hospital admission?",
+    "rows": [
+      [
+        48
+      ]
+    ]
+  },
+  "question02": {
+    "question": "Q2: How many hospital admissions had more than 10 diagnoses?",
+    "rows": [
+      [
+        185
+      ]
+    ]
+  },
+  "question03": {
+    "question": "Q3: How many hospital admissions were by female patients",
+    "rows": [
+      [
+        133
+      ]
+    ]
+  },
+  "question04": {
+    "question": "Q4: How many female patients had at least one admissions?",
+    "rows": [
+      [
+        43
+      ]
+    ]
+  },
+  "question05": {
+    "question": "Q5: How many hospital admissions had at least one diagnosis with \"sepsis\" in its name?",
+    "rows": [
+      [
+        24
+      ]
+    ]
+  },
+  "question06": {
+    "question": "Q6: What is the most common admission type, and how many admissions does it have?",
+    "rows": [
+      [
+        "EW EMER.",
+        104
+      ]
+    ]
+  },
+  "question07": {
+    "question": "Q7: What is the average anchor_age of male patients, rounded to 1 decimal place?",
+    "rows": [
+      [
+        62.5
+      ]
+    ]
+  },
+  "question08": {
+    "question": "Q8: What is the average length of stay, in days, rounded to 1 decimal place?",
+    "rows": [
+      [
+        6.9
+      ]
+    ]
+  },
+  "question09": {
+    "question": "Q9: How many admissions ended in death in hospital, and how many did not?",
+    "rows": [
+      [
+        "alive",
+        260
+      ],
+      [
+        "death",
+        15
+      ]
+    ]
+  },
+  "question10": {
+    "question": "Q10: What are the top 5 most common diagnoses (by name) across all admissions, and how many times does each appear?",
+    "rows": [
+      [
+        "Unspecified essential hypertension",
+        68
+      ],
+      [
+        "Hyperlipidemia, unspecified",
+        57
+      ],
+      [
+        "Acute kidney failure, unspecified",
+        56
+      ],
+      [
+        "Other and unspecified hyperlipidemia",
+        55
+      ],
+      [
+        "Hypothyroidism, unspecified",
+        47
+      ]
+    ]
+  },
+  "question11": {
+    "question": "Q11: How many patients have never been recorded with a diagnosis?",
+    "rows": [
+      [
+        0
+      ]
+    ]
+  },
+  "question12": {
+    "question": "Q12: What is the average number of diagnoses per admission, rounded to 1 decimal place?",
+    "rows": [
+      [
+        16.4
+      ]
+    ]
+  },
+  "question13": {
+    "question": "Q13: What percentage of patients are female, rounded to 1 decimal place?",
+    "rows": [
+      [
+        43.0
+      ]
+    ]
+  },
+  "question14": {
+    "question": "Q14: What is the average length of stay (days) for admissions that ended in death in hospital vs those that did not?",
+    "rows": [
+      [
+        "alive",
+        6.6
+      ],
+      [
+        "death",
+        10.9
+      ]
+    ]
+  },
+  "question15": {
+    "question": "Q15: Among admissions that ended in death in hospital, what are the top 3 most common diagnoses (by name), and how many times does each appear?",
+    "rows": [
+      [
+        "Encounter for palliative care",
+        9
+      ],
+      [
+        "Acute kidney failure, unspecified",
+        7
+      ],
+      [
+        "Do not resuscitate",
+        6
+      ]
+    ]
+  },
+  "question16": {
+    "question": "Q16: How many different diagnoses (by name) appear across all admissions?",
+    "rows": [
+      [
+        1388
+      ]
+    ]
+  },
+  "question17": {
+    "question": "Q17: What is the average anchor_age of patients who had at least one admission that ended in death in hospital?",
+    "rows": [
+      [
+        68.5
+      ]
+    ]
+  },
+  "question18": {
+    "question": "Q18: Which hour of the day had the most admissions, and how many admissions started in that hour?",
+    "rows": [
+      [
+        "23",
+        21
+      ]
+    ]
+  },
+  "question19": {
+    "question": "Q19: For each admission type, what percentage of admissions ended in death in hospital?",
+    "rows": [
+      [
+        "URGENT",
+        13.2
+      ],
+      [
+        "OBSERVATION ADMIT",
+        6.7
+      ],
+      [
+        "DIRECT EMER.",
+        6.7
+      ],
+      [
+        "EW EMER.",
+        5.8
+      ],
+      [
+        "SURGICAL SAME DAY ADMISSION",
+        0.0
+      ],
+      [
+        "EU OBSERVATION",
+        0.0
+      ],
+      [
+        "ELECTIVE",
+        0.0
+      ],
+      [
+        "DIRECT OBSERVATION",
+        0.0
+      ],
+      [
+        "AMBULATORY OBSERVATION",
+        0.0
+      ]
+    ]
+  },
+  "question20": {
+    "question": "Q20: How many patients never had an admission that ended in death in hospital?",
+    "rows": [
+      [
+        85
+      ]
+    ]
+  },
+  "question21": {
+    "question": "Q21: How many admissions had a length of stay longer than the average length of stay?",
+    "rows": [
+      [
+        95
+      ]
+    ]
+  },
+  "question22": {
+    "question": "Q22: How many admissions were of an emergency type (EW EMER., URGENT or DIRECT EMER.) for patients aged 65 or older?",
+    "rows": [
+      [
+        64
+      ]
+    ]
+  },
+  "question23": {
+    "question": "Q23: For each patient, find their longest stay in days. What is the average of those longest stays across all patients?",
+    "rows": [
+      [
+        10.4
+      ]
+    ]
+  },
+  "question24": {
+    "question": "Q24: For each gender, what is the average number of diagnoses per admission?",
+    "rows": [
+      [
+        "F",
+        16.4
+      ],
+      [
+        "M",
+        16.4
+      ]
+    ]
+  },
+  "question25": {
+    "question": "Q25: Take each patient's first admission (the earliest admittime). How many of those first admissions were of type EW EMER.?",
+    "rows": [
+      [
+        43
+      ]
+    ]
+  },
+  "question26": {
+    "question": "Q26: On average, how many days pass between the start of one admission and the start of the same patient's next admission?",
+    "rows": [
+      [
+        232.0
+      ]
+    ]
+  },
+  "question27": {
+    "question": "Q27: How many admissions started within 30 days after the same patient's previous discharge?",
+    "rows": [
+      [
+        53
+      ]
+    ]
+  },
+  "question28": {
+    "question": "Q28: What is the median length of stay in days, rounded to 1 decimal place?",
+    "rows": [
+      [
+        4.9
+      ]
+    ]
+  },
+  "question29": {
+    "question": "Q29: For each gender, what is the most common diagnosis (by name), and how many times does it appear?",
+    "rows": [
+      [
+        "F",
+        "Unspecified essential hypertension",
+        37
+      ],
+      [
+        "M",
+        "Hyperlipidemia, unspecified",
+        34
+      ]
+    ]
+  },
+  "question30": {
+    "question": "Q30: Among patients with at least two admissions, what percentage had at least one readmission within 30 days of a previous discharge?",
+    "rows": [
+      [
+        54.2
+      ]
+    ]
+  }
+}

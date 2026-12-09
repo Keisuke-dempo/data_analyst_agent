@@ -1,5 +1,5 @@
 -- Q5: How many hospital admissions had at least one diagnosis with "sepsis" in its name?
--- Answer: 34
+-- Answer: 24
 SELECT COUNT(DISTINCT d.hadm_id)
 FROM diagnoses_icd AS d
 JOIN d_icd_diagnoses AS n
