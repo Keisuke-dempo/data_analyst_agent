@@ -1,5 +1,5 @@
 -- Q22: How many admissions were of an emergency type (EW EMER., URGENT or DIRECT EMER.) for patients aged 65 or older?
--- Answer: 
+-- Answer: 64
 SELECT COUNT(*)
 FROM patients AS p
 JOIN admissions AS a
