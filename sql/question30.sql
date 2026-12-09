@@ -1,20 +1,21 @@
--- Q29: For each gender, what is the most common diagnosis (by name), and how many times does it appear?
--- Answer: F Unspecified essential hypertension 37; M Hyperlipidemia, unspecified 34 (check for ties with rn <= 2)
-WITH count_title AS (
-  SELECT p.gender, n.long_title, COUNT(*) AS times
-  FROM patients AS p
-  JOIN diagnoses_icd AS d
-    ON p.subject_id = d.subject_id
-  JOIN d_icd_diagnoses AS n
-    ON d.icd_code = n.icd_code
-   AND d.icd_version = n.icd_version
-  GROUP BY p.gender, n.long_title
+-- Q30: Among patients with at least two admissions, what percentage had at least one readmission within 30 days of a previous discharge?
+-- Answer: 54.2
+WITH gaps AS (
+  SELECT subject_id, admittime,
+         LAG(dischtime) OVER (PARTITION BY subject_id ORDER BY admittime) AS prev
+  FROM admissions
 ),
-ranked AS (
-  SELECT gender, long_title, times,
-         ROW_NUMBER() OVER (PARTITION BY gender ORDER BY times DESC) AS rn
-  FROM count_title
+repeat_patients AS (
+  SELECT subject_id
+  FROM admissions
+  GROUP BY subject_id
+  HAVING COUNT(*) >= 2
+),
+quick AS (
+  SELECT DISTINCT subject_id
+  FROM gaps
+  WHERE prev IS NOT NULL
+    AND julianday(admittime) - julianday(prev) <= 30
 )
-SELECT gender, long_title, times
-FROM ranked
-WHERE rn = 1;
+SELECT ROUND(100.0 * (SELECT COUNT(*) FROM quick)
+                   / (SELECT COUNT(*) FROM repeat_patients), 1);
