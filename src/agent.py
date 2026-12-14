@@ -1,11 +1,9 @@
 import glob
 import json
 import sqlite3
+import ollama
 
 con = sqlite3.connect("data/mimic.db")
-
-
-# ---------- Fake models (for testing the tester) ----------
 
 def ask_model_bad(question, schema):
     # Fake model: ignores the question and always returns the same SQL
@@ -19,9 +17,6 @@ def ask_model_perfect(question, schema):
         first_line = sql.splitlines()[0].lstrip("- ").strip()
         if first_line == question:
             return sql
-
-
-# ---------- Helpers ----------
 
 def clean_sql(text):
     # Keep only the SQL if the model wrapped it in a code block
@@ -55,3 +50,21 @@ print(score, "out of", len(expected))
 
 sample = "Here it is:\n```sql\nSELECT COUNT(*) FROM patients;\n```\nDone."
 print(clean_sql(sample))
+
+def ask_model_ollama(question, schema):
+    prompt = (
+        "You write SQLite queries.\n\n"
+        + schema
+        + "\n\nQuestion: "
+        + question
+        + "\nReturn only the SQL query. No explanation."
+    )
+    response = ollama.chat(
+        model="qwen2.5-coder:3b",
+        messages=[{"role": "user", "content": prompt}],
+    )
+    return clean_sql(response["message"]["content"])
+
+
+schema = open("data/schema.txt").read()
+print(ask_model_ollama("How many patients are there?", schema))
