@@ -1,0 +1,152 @@
+{
+  "question01": {
+    "question": "Q1: How many patients had more than one hospital admission?",
+    "sql": "SELECT COUNT(subject_id) AS num_patients\nFROM admissions\nGROUP BY subject_id\nHAVING COUNT(*) > 1;",
+    "ok": false
+  },
+  "question02": {
+    "question": "Q2: How many hospital admissions had more than 10 diagnoses?",
+    "sql": "SELECT COUNT(*) \nFROM admissions \nJOIN diagnoses_icd ON admissions.hadm_id = diagnoses_icd.hadm_id \nGROUP BY admissions.hadm_id \nHAVING COUNT(diagnoses_icd.icd_code) > 10;",
+    "ok": false
+  },
+  "question03": {
+    "question": "Q3: How many hospital admissions were by female patients",
+    "sql": "SELECT COUNT(*) AS num_admissions\nFROM patients\nJOIN admissions ON patients.subject_id = admissions.subject_id\nWHERE patients.gender = 'F'",
+    "ok": true
+  },
+  "question04": {
+    "question": "Q4: How many female patients had at least one admissions?",
+    "sql": "SELECT COUNT(DISTINCT T1.subject_id) AS num_female_patients\nFROM patients AS T1\nJOIN admissions AS T2 ON T1.subject_id = T2.subject_id\nWHERE T1.gender = 'F' AND T2.hadm_id IS NOT NULL;",
+    "ok": true
+  },
+  "question05": {
+    "question": "Q5: How many hospital admissions had at least one diagnosis with \"sepsis\" in its name?",
+    "sql": "SELECT COUNT(DISTINCT a.hadm_id) \nFROM admissions a \nJOIN diagnoses_icd di ON a.hadm_id = di.hadm_id \nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version \nWHERE d.long_title LIKE '%sepsis%'",
+    "ok": true
+  },
+  "question06": {
+    "question": "Q6: What is the most common admission type, and how many admissions does it have?",
+    "sql": "SELECT admission_type, COUNT(*) AS num_admissions\nFROM admissions\nGROUP BY admission_type\nORDER BY num_admissions DESC\nLIMIT 1;",
+    "ok": true
+  },
+  "question07": {
+    "question": "Q7: What is the average anchor_age of male patients, rounded to 1 decimal place?",
+    "sql": "SELECT AVG(anchor_age) AS avg_anchor_age\nFROM patients\nJOIN admissions ON patients.subject_id = admissions.subject_id\nWHERE gender = 'M'\nGROUP BY patients.subject_id;",
+    "ok": false
+  },
+  "question08": {
+    "question": "Q8: What is the average length of stay, in days, rounded to 1 decimal place?",
+    "sql": "SELECT AVG(julianday(dischtime) - julianday(admittime)) AS avg_length_of_stay\nFROM admissions\nWHERE hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question09": {
+    "question": "Q9: How many admissions ended in death in hospital, and how many did not?",
+    "sql": "SELECT COUNT(CASE WHEN T2.dod IS NOT NULL THEN 1 ELSE 0 END) AS died_in_hospital,\n       COUNT(CASE WHEN T2.dod IS NULL THEN 1 ELSE 0 END) AS survived\nFROM admissions AS T1\nJOIN patients AS T2 ON T1.subject_id = T2.subject_id\nWHERE T1.hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question10": {
+    "question": "Q10: What are the top 5 most common diagnoses (by name) across all admissions, and how many times does each appear?",
+    "sql": "SELECT d.long_title, COUNT(*) AS count\nFROM diagnoses_icd di\nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version\nGROUP BY d.long_title\nORDER BY count DESC\nLIMIT 5;",
+    "ok": true
+  },
+  "question11": {
+    "question": "Q11: How many patients have never been recorded with a diagnosis?",
+    "sql": "SELECT COUNT(T1.subject_id) FROM patients AS T1 LEFT JOIN diagnoses_icd AS T2 ON T1.subject_id = T2.subject_id WHERE T2.subject_id IS NULL",
+    "ok": true
+  },
+  "question12": {
+    "question": "Q12: What is the average number of diagnoses per admission, rounded to 1 decimal place?",
+    "sql": "SELECT AVG(T2.seq_num) AS avg_diagnoses_per_admission\nFROM admissions AS T1\nJOIN diagnoses_icd AS T2 ON T1.hadm_id = T2.hadm_id\nGROUP BY T1.hadm_id\nORDER BY avg_diagnoses_per_admission DESC;",
+    "ok": false
+  },
+  "question13": {
+    "question": "Q13: What percentage of patients are female, rounded to 1 decimal place?",
+    "sql": "SELECT CAST(SUM(CASE WHEN gender = 'F' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS female_percentage\nFROM patients;",
+    "ok": true
+  },
+  "question14": {
+    "question": "Q14: What is the average length of stay (days) for admissions that ended in death in hospital vs those that did not?",
+    "sql": "SELECT \n    AVG(julianday(admissions.dischtime) - julianday(admissions.admittime)) AS avg_length_of_stay\nFROM \n    admissions\nJOIN \n    diagnoses_icd ON admissions.hadm_id = diagnoses_icd.hadm_id\nJOIN \n    d_icd_diagnoses ON diagnoses_icd.icd_code = d_icd_diagnoses.icd_code AND diagnoses_icd.icd_version = d_icd_diagnoses.icd_version\nJOIN \n    patients ON admissions.subject_id = patients.subject_id\nWHERE \n    admissions.hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question15": {
+    "question": "Q15: Among admissions that ended in death in hospital, what are the top 3 most common diagnoses (by name), and how many times does each appear?",
+    "sql": "SELECT d.long_title, COUNT(*) AS count\nFROM diagnoses_icd di\nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version\nJOIN admissions a ON di.hadm_id = a.hadm_id\nJOIN patients p ON a.subject_id = p.subject_id\nWHERE a.hospital_expire_flag = 1\nGROUP BY d.long_title\nORDER BY count DESC\nLIMIT 3;",
+    "ok": true
+  },
+  "question16": {
+    "question": "Q16: How many different diagnoses (by name) appear across all admissions?",
+    "sql": "SELECT COUNT(DISTINCT d.long_title) AS num_diagnoses\nFROM diagnoses_icd di\nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version;",
+    "ok": true
+  },
+  "question17": {
+    "question": "Q17: What is the average anchor_age of patients who had at least one admission that ended in death in hospital?",
+    "sql": "SELECT AVG(T1.anchor_age) \nFROM patients AS T1 \nJOIN admissions AS T2 ON T1.subject_id = T2.subject_id \nJOIN diagnoses_icd AS T3 ON T2.hadm_id = T3.hadm_id \nJOIN d_icd_diagnoses AS T4 ON T3.icd_code = T4.icd_code AND T3.icd_version = T4.icd_version \nWHERE T2.hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question18": {
+    "question": "Q18: Which hour of the day had the most admissions, and how many admissions started in that hour?",
+    "sql": "SELECT strftime('%H', admittime) AS adm_hour, COUNT(*) AS num_admissions\nFROM admissions\nGROUP BY adm_hour\nORDER BY num_admissions DESC\nLIMIT 1;",
+    "ok": true
+  },
+  "question19": {
+    "question": "Q19: For each admission type, what percentage of admissions ended in death in hospital?",
+    "sql": "SELECT \n    admission_type, \n    CAST(SUM(CASE WHEN hospital_expire_flag = 1 THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) AS death_percentage\nFROM \n    admissions\nGROUP BY \n    admission_type;",
+    "ok": false
+  },
+  "question20": {
+    "question": "Q20: How many patients never had an admission that ended in death in hospital?",
+    "sql": "SELECT COUNT(T1.subject_id) \nFROM patients AS T1 \nLEFT JOIN admissions AS T2 ON T1.subject_id = T2.subject_id \nWHERE T2.hospital_expire_flag = 0;",
+    "ok": false
+  },
+  "question21": {
+    "question": "Q21: How many admissions had a length of stay longer than the average length of stay?",
+    "sql": "SELECT COUNT(*) \nFROM admissions \nWHERE julianday(dischtime) - julianday(admittime) > (SELECT AVG(julianday(dischtime) - julianday(admittime)) \n                                                       FROM admissions);",
+    "ok": true
+  },
+  "question22": {
+    "question": "Q22: How many admissions were of an emergency type (EW EMER., URGENT or DIRECT EMER.) for patients aged 65 or older?",
+    "sql": "SELECT COUNT(T1.hadm_id) AS num_admissions\nFROM admissions AS T1\nJOIN patients AS T2 ON T1.subject_id = T2.subject_id\nJOIN diagnoses_icd AS T3 ON T1.hadm_id = T3.hadm_id\nJOIN d_icd_diagnoses AS T4 ON T3.icd_code = T4.icd_code AND T3.icd_version = T4.icd_version\nWHERE T2.anchor_age >= 65\n  AND T1.admission_type IN ('EW EMER.', 'URGENT', 'DIRECT EMER.')\n  AND T1.hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question23": {
+    "question": "Q23: For each patient, find their longest stay in days. What is the average of those longest stays across all patients?",
+    "sql": "SELECT AVG(T2.dischtime - T2.admittime) AS avg_longest_stay\nFROM patients AS T1\nJOIN admissions AS T2 ON T1.subject_id = T2.subject_id\nGROUP BY T1.subject_id;",
+    "ok": false
+  },
+  "question24": {
+    "question": "Q24: For each gender, what is the average number of diagnoses per admission?",
+    "sql": "SELECT p.gender, AVG(d.count) AS avg_diagnoses_per_admission\nFROM patients p\nJOIN admissions a ON p.subject_id = a.subject_id\nJOIN diagnoses_icd di ON a.hadm_id = di.hadm_id\nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version\nGROUP BY p.gender;",
+    "ok": false
+  },
+  "question25": {
+    "question": "Q25: Take each patient's first admission (the earliest admittime). How many of those first admissions were of type EW EMER.?",
+    "sql": "SELECT COUNT(*) \nFROM admissions \nWHERE admittime = (SELECT MIN(admittime) \n                   FROM admissions \n                   WHERE subject_id = admissions.subject_id)\n  AND admission_type = 'EW EMER';",
+    "ok": false
+  },
+  "question26": {
+    "question": "Q26: On average, how many days pass between the start of one admission and the start of the same patient's next admission?",
+    "sql": "SELECT AVG(julianday(admissions.admittime) - julianday(T2.admittime)) AS avg_days_between_admissions\nFROM admissions\nJOIN diagnoses_icd ON admissions.hadm_id = diagnoses_icd.hadm_id\nJOIN admissions AS T2 ON admissions.subject_id = T2.subject_id AND T2.admittime > admissions.admittime\nWHERE T2.hadm_id IS NOT NULL;",
+    "ok": false
+  },
+  "question27": {
+    "question": "Q27: How many admissions started within 30 days after the same patient's previous discharge?",
+    "sql": "SELECT COUNT(T1.hadm_id) AS num_admissions\nFROM admissions AS T1\nJOIN admissions AS T2 ON T1.subject_id = T2.subject_id\nWHERE julianday(T1.admittime) - julianday(T2.dischtime) <= 30\n  AND T1.hadm_id != T2.hadm_id",
+    "ok": false
+  },
+  "question28": {
+    "question": "Q28: What is the median length of stay in days, rounded to 1 decimal place?",
+    "sql": "SELECT ROUND(AVG(dischtime - admittime) / 24, 1) AS median_length_of_stay\nFROM admissions\nWHERE hospital_expire_flag = 1;",
+    "ok": false
+  },
+  "question29": {
+    "question": "Q29: For each gender, what is the most common diagnosis (by name), and how many times does it appear?",
+    "sql": "SELECT p.gender, d.long_title, COUNT(*) AS diagnosis_count\nFROM patients p\nJOIN admissions a ON p.subject_id = a.subject_id\nJOIN diagnoses_icd di ON a.hadm_id = di.hadm_id\nJOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version\nGROUP BY p.gender, d.long_title\nORDER BY p.gender, diagnosis_count DESC\nLIMIT 1;",
+    "ok": false
+  },
+  "question30": {
+    "question": "Q30: Among patients with at least two admissions, what percentage had at least one readmission within 30 days of a previous discharge?",
+    "sql": "SELECT CAST(COUNT(CASE WHEN T2.admittime - T2.dischtime <= 30 THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(T1.subject_id) AS readmission_percentage\nFROM patients AS T1\nJOIN admissions AS T2 ON T1.subject_id = T2.subject_id\nGROUP BY T1.subject_id\nHAVING COUNT(T2.hadm_id) >= 2;",
+    "ok": false
+  }
+}

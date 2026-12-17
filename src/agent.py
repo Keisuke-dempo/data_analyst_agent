@@ -47,6 +47,7 @@ def ask_model_ollama(question, schema):
     response = ollama.chat(
         model="qwen2.5-coder:3b",
         messages=[{"role": "user", "content": prompt}],
+        options= {"temperature": 0},
     )
     return clean_sql(response["message"]["content"])
 
@@ -77,4 +78,4 @@ def run_test(ask_model, label):
         json.dump(details, f, indent=2)
 
 
-run_test(ask_model_ollama, "ollama_3b")
+run_test(ask_model_ollama, "ollama_3b_v3_t0")
