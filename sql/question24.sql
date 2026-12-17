@@ -1,4 +1,4 @@
--- Q24: For each gender, what is the average number of diagnoses per admission?
+-- Q24: For each gender, what is the average number of diagnoses per admission, rounded to 1 decimal place?
 -- Answer: F 16.4, M 16.4
 WITH per_admission AS (
   SELECT d.hadm_id, p.gender, COUNT(*) AS n

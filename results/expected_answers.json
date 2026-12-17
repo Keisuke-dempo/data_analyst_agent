@@ -65,7 +65,7 @@
     ]
   },
   "question09": {
-    "question": "Q9: How many admissions ended in death in hospital, and how many did not?",
+    "question": "Q9: How many admissions ended in death in hospital, and how many did not? Return two rows: the label('alive' or 'death') and count, ordered by label.",
     "rows": [
       [
         "alive",
@@ -127,7 +127,7 @@
     ]
   },
   "question14": {
-    "question": "Q14: What is the average length of stay (days) for admissions that ended in death in hospital vs those that did not?",
+    "question": "Q14: What is the average length of stay (days), rounded to 1 decimal place, for admissions that ended in death in hospital vs those that did not? Return two rows: the label ('alive' or 'death') and the average, ordered by label.",
     "rows": [
       [
         "alive",
@@ -255,7 +255,7 @@
     ]
   },
   "question24": {
-    "question": "Q24: For each gender, what is the average number of diagnoses per admission?",
+    "question": "Q24: For each gender, what is the average number of diagnoses per admission, rounded to 1 decimal place?",
     "rows": [
       [
         "F",

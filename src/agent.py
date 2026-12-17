@@ -78,4 +78,4 @@ def run_test(ask_model, label):
         json.dump(details, f, indent=2)
 
 
-run_test(ask_model_ollama, "ollama_3b_v3_t0")
+run_test(ask_model_ollama, "ollama_3b_v3_1_t0_b")
