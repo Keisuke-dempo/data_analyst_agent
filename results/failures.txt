@@ -1,0 +1,273 @@
+===== question01
+Question: Q1: How many patients had more than one hospital admission?
+Model SQL: SELECT COUNT(T1.subject_id) AS num_patients
+FROM admissions AS T1
+GROUP BY T1.subject_id
+HAVING COUNT(*) > 1;
+Model rows: [(4,), (2,), (7,)]
+Gold rows:  [[48]]
+
+===== question02
+Question: Q2: How many hospital admissions had more than 10 diagnoses?
+Model SQL: SELECT COUNT(DISTINCT hadm_id) AS number_of_admissions
+FROM admissions
+JOIN diagnoses_icd ON admissions.hadm_id = diagnoses_icd.hadm_id
+GROUP BY hadm_id
+HAVING COUNT(diagnoses_icd.icd_code) > 10;
+ERROR: ambiguous column name: hadm_id
+Gold rows:  [[185]]
+
+===== question04
+Question: Q4: How many female patients had at least one admissions?
+Model SQL: SELECT COUNT(T1.subject_id) 
+FROM patients AS T1 
+INNER JOIN admissions AS T2 ON T1.subject_id = T2.subject_id 
+WHERE T1.gender = 'F' 
+  AND T2.hadm_id IS NOT NULL;
+Model rows: [(133,)]
+Gold rows:  [[43]]
+
+===== question07
+Question: Q7: What is the average anchor_age of male patients, rounded to 1 decimal place?
+Model SQL: SELECT CAST(AVG(anchor_age) AS REAL) AS avg_anchor_age
+FROM patients
+JOIN admissions ON patients.subject_id = admissions.subject_id
+WHERE gender = 'M'
+Model rows: [(60.67605633802817,)]
+Gold rows:  [[62.5]]
+
+===== question08
+Question: Q8: What is the average length of stay, in days, rounded to 1 decimal place?
+Model SQL: SELECT CAST(AVG(julianday(admissions.dischtime) - julianday(admissions.admittime)) AS REAL) * 1.0
+FROM admissions;
+Model rows: [(6.875530303027481,)]
+Gold rows:  [[6.9]]
+
+===== question09
+Question: Q9: How many admissions ended in death in hospital, and how many did not?
+Model SQL: SELECT 
+    SUM(CASE WHEN T1.hospital_expire_flag = 1 THEN 1 ELSE 0 END) AS deaths_in_hospital,
+    COUNT(*) - SUM(CASE WHEN T1.hospital_expire_flag = 1 THEN 1 ELSE 0 END) AS survivors
+FROM 
+    admissions AS T1
+JOIN 
+    diagnoses_icd AS T2 ON T1.hadm_id = T2.hadm_id;
+Model rows: [(409, 4097)]
+Gold rows:  [['alive', 260], ['death', 15]]
+
+===== question12
+Question: Q12: What is the average number of diagnoses per admission, rounded to 1 decimal place?
+Model SQL: SELECT ROUND(AVG(T2.seq_num), 1) AS avg_diagnoses_per_admission
+FROM admissions AS T1
+JOIN diagnoses_icd AS T2 ON T1.hadm_id = T2.hadm_id
+GROUP BY T1.hadm_id;
+Model rows: [(4.5,), (16.5,), (9.5,)]
+Gold rows:  [[16.4]]
+
+===== question14
+Question: Q14: What is the average length of stay (days) for admissions that ended in death in hospital vs those that did not?
+Model SQL: SELECT 
+    AVG(julianday(dischtime) - julianday(admittime)) AS avg_length_of_stay
+FROM 
+    admissions
+JOIN 
+    patients ON admissions.subject_id = patients.subject_id
+WHERE 
+    admissions.hospital_expire_flag = 1;
+Model rows: [(10.915324074060967,)]
+Gold rows:  [['alive', 6.6], ['death', 10.9]]
+
+===== question15
+Question: Q15: Among admissions that ended in death in hospital, what are the top 3 most common diagnoses (by name), and how many times does each appear?
+Model SQL: SELECT ddi.long_title, COUNT(diagnoses_icd.subject_id) AS diagnosis_count
+FROM diagnoses_icd
+JOIN d_icd_diagnoses ON diagnoses_icd.icd_code = d_icd_diagnoses.icd_code AND diagnoses_icd.icd_version = d_icd_diagnoses.icd_version
+JOIN admissions ON diagnoses_icd.hadm_id = admissions.hadm_id
+JOIN patients ON admissions.subject_id = patients.subject_id
+WHERE admissions.hospital_expire_flag = 1
+GROUP BY d_icd_diagnoses.long_title
+ORDER BY diagnosis_count DESC
+LIMIT 3;
+ERROR: no such column: ddi.long_title
+Gold rows:  [['Encounter for palliative care', 9], ['Acute kidney failure, unspecified', 7], ['Do not resuscitate', 6]]
+
+===== question16
+Question: Q16: How many different diagnoses (by name) appear across all admissions?
+Model SQL: SELECT COUNT(DISTINCT d.long_title) FROM diagnoses_icd d
+JOIN d_icd_diagnoses dd ON d.icd_code = dd.icd_code AND d.icd_version = dd.icd_version;
+ERROR: no such column: d.long_title
+Gold rows:  [[1388]]
+
+===== question17
+Question: Q17: What is the average anchor_age of patients who had at least one admission that ended in death in hospital?
+Model SQL: SELECT AVG(T1.anchor_age) AS avg_anchor_age
+FROM patients AS T1
+JOIN admissions AS T2 ON T1.subject_id = T2.subject_id
+JOIN diagnoses_icd AS T3 ON T2.hadm_id = T3.hadm_id
+JOIN d_icd_diagnoses AS T4 ON T3.icd_code = T4.icd_code AND T3.icd_version = T4.icd_version
+WHERE T2.hospital_expire_flag = 1;
+Model rows: [(69.26405867970661,)]
+Gold rows:  [[68.5]]
+
+===== question18
+Question: Q18: Which hour of the day had the most admissions, and how many admissions started in that hour?
+Model SQL: SELECT strftime('%H', admittime) AS admittime_hour, COUNT(*) AS admission_count
+FROM admissions
+WHERE admittime LIKE '%:%:%:%'
+GROUP BY admittime_hour
+ORDER BY admission_count DESC
+LIMIT 1;
+Model rows: []
+Gold rows:  [['23', 21]]
+
+===== question19
+Question: Q19: For each admission type, what percentage of admissions ended in death in hospital?
+Model SQL: SELECT 
+    admission_type,
+    CAST(COUNT(CASE WHEN t2.dod IS NOT NULL THEN 1 ELSE NULL END) AS REAL) * 100 / COUNT(*) AS death_rate
+FROM 
+    admissions AS t1
+JOIN 
+    diagnoses_icd AS t2 ON t1.hadm_id = t2.hadm_id
+JOIN 
+    patients AS t3 ON t1.subject_id = t3.subject_id
+WHERE 
+    t2.deathtime IS NOT NULL
+GROUP BY 
+    admission_type;
+ERROR: no such column: t2.dod
+Gold rows:  [['URGENT', 13.2], ['OBSERVATION ADMIT', 6.7], ['DIRECT EMER.', 6.7]]
+
+===== question20
+Question: Q20: How many patients never had an admission that ended in death in hospital?
+Model SQL: SELECT COUNT(T1.subject_id) 
+FROM patients AS T1 
+LEFT JOIN admissions AS T2 ON T1.subject_id = T2.subject_id 
+WHERE T2.hospital_expire_flag = 0
+Model rows: [(260,)]
+Gold rows:  [[85]]
+
+===== question22
+Question: Q22: How many admissions were of an emergency type (EW EMER., URGENT or DIRECT EMER.) for patients aged 65 or older?
+Model SQL: SELECT COUNT(T1.hadm_id) AS num_admissions
+FROM admissions AS T1
+JOIN patients AS T2 ON T1.subject_id = T2.subject_id
+JOIN diagnoses_icd AS T3 ON T1.hadm_id = T3.hadm_id
+JOIN d_icd_diagnoses AS T4 ON T3.icd_code = T4.icd_code AND T3.icd_version = T4.icd_version
+WHERE T2.age >= 65 AND (T1.admission_type = 'EW EMER.' OR T1.admission_type = 'URGENT' OR T1.admission_type = 'DIRECT EMER.')
+ERROR: no such column: T2.age
+Gold rows:  [[64]]
+
+===== question23
+Question: Q23: For each patient, find their longest stay in days. What is the average of those longest stays across all patients?
+Model SQL: SELECT AVG(T1.dischtime - T1.admittime) AS avg_longest_stay
+FROM admissions AS T1
+JOIN patients AS T2 ON T1.subject_id = T2.subject_id
+WHERE T1.hospital_expire_flag = 0
+GROUP BY T2.subject_id;
+Model rows: [(0.0,), (0.0,), (0.0,)]
+Gold rows:  [[10.4]]
+
+===== question24
+Question: Q24: For each gender, what is the average number of diagnoses per admission?
+Model SQL: SELECT p.gender, AVG(d.diagnoses_count) AS avg_diagnoses_per_admission
+FROM patients p
+JOIN admissions a ON p.subject_id = a.subject_id
+JOIN (
+    SELECT hadm_id, COUNT(*) AS diagnoses_count
+    FROM diagnoses_icd
+    GROUP BY hadm_id
+) d ON a.hadm_id = d.hadm_id
+GROUP BY p.gender;
+Model rows: [('F', 16.406015037593985), ('M', 16.366197183098592)]
+Gold rows:  [['F', 16.4], ['M', 16.4]]
+
+===== question25
+Question: Q25: Take each patient's first admission (the earliest admittime). How many of those first admissions were of type EW EMER.?
+Model SQL: SELECT COUNT(a.hadm_id) 
+FROM admissions a 
+JOIN patients p ON a.subject_id = p.subject_id 
+WHERE julianday(a.admittime) = (
+    SELECT MIN(julianday(admittime)) 
+    FROM admissions 
+    WHERE subject_id = p.subject_id
+) 
+AND a.admission_type = 'EW EMER'
+Model rows: [(0,)]
+Gold rows:  [[43]]
+
+===== question26
+Question: Q26: On average, how many days pass between the start of one admission and the start of the same patient's next admission?
+Model SQL: SELECT AVG(julianday(admissions.admittime) - julianday(T2.admittime)) AS avg_days_between_admissions
+FROM admissions
+JOIN diagnoses_icd ON admissions.hadm_id = diagnoses_icd.hadm_id
+JOIN admissions AS T2 ON admissions.subject_id = T2.subject_id AND T2.hadm_id != admissions.hadm_id
+WHERE T2.admittime > admissions.admittime;
+Model rows: [(-585.7271571067515,)]
+Gold rows:  [[232.0]]
+
+===== question27
+Question: Q27: How many admissions started within 30 days after the same patient's previous discharge?
+Model SQL: SELECT COUNT(DISTINCT a.subject_id) 
+FROM admissions a
+LEFT JOIN admissions p ON a.subject_id = p.subject_id 
+  AND p.admittime < a.admittime 
+  AND julianday(a.admittime) - julianday(p.dischtime) <= 30
+WHERE a.hospital_expire_flag = 0;
+Model rows: [(95,)]
+Gold rows:  [[53]]
+
+===== question28
+Question: Q28: What is the median length of stay in days, rounded to 1 decimal place?
+Model SQL: SELECT ROUND(AVG(julianday(dischtime) - julianday(admittime)), 1) AS median_length_of_stay
+FROM admissions
+WHERE hospital_expire_flag = 0;
+Model rows: [(6.6,)]
+Gold rows:  [[4.9]]
+
+===== question29
+Question: Q29: For each gender, what is the most common diagnosis (by name), and how many times does it appear?
+Model SQL: SELECT p.gender, d.long_title, COUNT(*) AS diagnosis_count
+FROM patients p
+JOIN admissions a ON p.subject_id = a.subject_id
+JOIN diagnoses_icd di ON a.hadm_id = di.hadm_id
+JOIN d_icd_diagnoses d ON di.icd_code = d.icd_code AND di.icd_version = d.icd_version
+GROUP BY p.gender, d.long_title
+ORDER BY diagnosis_count DESC;
+Model rows: [('F', 'Unspecified essential hypertension', 37), ('M', 'Hyperlipidemia, unspecified', 34), ('M', 'Other and unspecified hyperlipidemia', 32)]
+Gold rows:  [['F', 'Unspecified essential hypertension', 37], ['M', 'Hyperlipidemia, unspecified', 34]]
+
+===== question30
+Question: Q30: Among patients with at least two admissions, what percentage had at least one readmission within 30 days of a previous discharge?
+Model SQL: SELECT 
+    COUNT(CASE WHEN rd.readmission IS NOT NULL THEN 1 ELSE NULL END) * 100 / COUNT(T1.subject_id) AS percentage
+FROM 
+    patients AS T1
+JOIN 
+    admissions AS T2 ON T1.subject_id = T2.subject_id
+LEFT JOIN (
+    SELECT 
+        T2.adm_id,
+        T2.dischtime,
+        T2.subject_id,
+        T2.dod,
+        T2.hadm_id
+    FROM 
+        admissions AS T2
+    JOIN (
+        SELECT 
+            subject_id,
+            admittime,
+            dischtime,
+            dod
+        FROM 
+            admissions
+        GROUP BY 
+            subject_id
+        HAVING 
+            COUNT(*) >= 2
+    ) AS T1 ON T1.subject_id = T2.subject_id
+) AS rd ON T2.subject_id = rd.subject_id AND T2.dischtime < rd.dod AND julianday(T2.dod) - julianday(T2.dischtime) <= 30
+ERROR: no such column: dod
+Gold rows:  [[54.2]]
+
