@@ -1,0 +1,12 @@
+Table patients: subject_id, gender, anchor_age, anchor_year, anchor_year_group, dod
+Table admissions: subject_id, hadm_id, admittime, dischtime, deathtime, admission_type, admit_provider_id, admission_location, discharge_location, insurance, language, marital_status, race, edregtime, edouttime, hospital_expire_flag
+Table diagnoses_icd: subject_id, hadm_id, seq_num, icd_code, icd_version
+Table d_icd_diagnoses: icd_code, icd_version, long_title
+
+Rules:
+The database is SQLite.
+Use julianday(a) - julianday(b) for date differences in days.
+diagnoses_icd joins to d_icd_diagnoses on both icd_code and icd_version.
+admissions joins to diagnoses_icd on hadm_id.
+patients joins to admissions on subject_id.
+hospital_expire_flag is 1 if the patient died in hospital, 0 if they survived.
